@@ -175,24 +175,67 @@ def verify_raw(cert_der: bytes, signature: bytes, payload: bytes, algo: str) -> 
 def check_chain(
     signed: cms.SignedData, leaf: x509.Certificate, root_der: bytes
 ) -> None:
-    """Walk issuer links from the leaf up to the pinned root, checking every signature."""
+    """Walk issuer links from the leaf up to the pinned root.
+
+    Every link checks the issuer signature, and every issuer must be a real CA
+    (basicConstraints CA=true, keyCertSign, path length respected). The leaf must
+    be a code-signing end-entity certificate. Validity periods are not checked:
+    code-signing leaves are short-lived and rely on a countersigned timestamp.
+    """
     pool = [
         cx509.load_der_x509_certificate(c.chosen.dump()) for c in signed["certificates"]
     ]
     root = cx509.load_der_x509_certificate(root_der)
     current = cx509.load_der_x509_certificate(leaf.dump())
-    for _ in range(8):
+    check_leaf(current)
+    seen = {current.fingerprint(hashes.SHA256())}
+    for depth in range(8):
         if current.issuer == root.subject:
+            check_issuer(root, depth)
             current.verify_directly_issued_by(root)
             return
-        parent = next(
-            (c for c in pool if c.subject == current.issuer and c != current), None
-        )
+        parent = next((c for c in pool if c.subject == current.issuer), None)
         if parent is None:
             raise VerificationError("certificate chain does not reach the trusted root")
+        fingerprint = parent.fingerprint(hashes.SHA256())
+        if fingerprint in seen:
+            raise VerificationError("certificate chain contains a loop")
+        seen.add(fingerprint)
+        check_issuer(parent, depth)
         current.verify_directly_issued_by(parent)
         current = parent
     raise VerificationError("certificate chain too long")
+
+
+def extension_value(cert: cx509.Certificate, oid: cx509.ObjectIdentifier) -> object:
+    try:
+        return cert.extensions.get_extension_for_oid(oid).value
+    except cx509.ExtensionNotFound:
+        return None
+
+
+def check_leaf(cert: cx509.Certificate) -> None:
+    usage = extension_value(cert, cx509.oid.ExtensionOID.EXTENDED_KEY_USAGE)
+    if not isinstance(usage, cx509.ExtendedKeyUsage) or (
+        cx509.oid.ExtendedKeyUsageOID.CODE_SIGNING not in usage
+    ):
+        raise VerificationError("signer certificate is not a code-signing certificate")
+    constraints = extension_value(cert, cx509.oid.ExtensionOID.BASIC_CONSTRAINTS)
+    if isinstance(constraints, cx509.BasicConstraints) and constraints.ca:
+        raise VerificationError("signer certificate must not be a CA")
+
+
+def check_issuer(cert: cx509.Certificate, intermediates_below: int) -> None:
+    """Require a CA certificate allowed to sign certificates at this depth."""
+    constraints = extension_value(cert, cx509.oid.ExtensionOID.BASIC_CONSTRAINTS)
+    if not isinstance(constraints, cx509.BasicConstraints) or not constraints.ca:
+        raise VerificationError(f"issuer {cert.subject.rfc4514_string()} is not a CA")
+    limit = constraints.path_length
+    if limit is not None and intermediates_below > limit:
+        raise VerificationError("certificate path length constraint exceeded")
+    usage = extension_value(cert, cx509.oid.ExtensionOID.KEY_USAGE)
+    if isinstance(usage, cx509.KeyUsage) and not usage.key_cert_sign:
+        raise VerificationError("issuer is not allowed to sign certificates")
 
 
 def main() -> int:
