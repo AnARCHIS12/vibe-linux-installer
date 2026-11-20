@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="vibe-linux-installer">
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#12141c" stroke="#2a2f3d" stroke-width="2"/>
+  <rect x="18" y="26" width="92" height="64" rx="10" fill="#090a0f" stroke="#10b981" stroke-width="3"/>
+  <circle cx="30" cy="36" r="3" fill="#10b981"/>
+  <circle cx="40" cy="36" r="3" fill="#f59e0b"/>
+  <circle cx="50" cy="36" r="3" fill="#22d3ee"/>
+  <path d="M34 52 L46 62 L34 72" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 72 H72" stroke="#e4e4e7" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 104 L64 98 L88 104" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

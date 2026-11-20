@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Vibe
+Comment=Mistral AI Vibe
+Comment[eo]=Mistral AI Vibe
+Comment[fr]=Mistral AI Vibe
+Comment[es]=Mistral AI Vibe
+Exec=@BIN@ %u
+Icon=mistral-vibe
+Terminal=false
+Categories=Development;
+MimeType=x-scheme-handler/lechat;
+StartupWMClass=le-chat-desktop

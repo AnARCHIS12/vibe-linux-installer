@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Starts Mistral Vibe (official application) on the official Electron runtime for Linux.
+set -euo pipefail
+exec "@PREFIX@/electron/vibe" --ozone-platform-hint=auto "$@"

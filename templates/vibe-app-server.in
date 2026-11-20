@@ -1,0 +1,3 @@
+#!/bin/sh
+# Vibe internal server: the official mistral-vibe package (PyPI, Apache-2.0).
+exec "@PREFIX@/server-venv/bin/vibe-app-server" "$@"

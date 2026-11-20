@@ -1,0 +1,24 @@
+# Fichiers de Mistral : jamais suivis ni publiés dans ce dépôt
+*.exe
+*.asar
+*.7z
+/dist/
+/build/
+# Environnements et caches
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+# Secrets
+.env
+.env.*
+!.env.example
+# Outils d'IA et éditeurs
+.claude/
+.codex/
+.cursor/
+.cursorrules
+.gemini/
+.vscode/
+.idea/
